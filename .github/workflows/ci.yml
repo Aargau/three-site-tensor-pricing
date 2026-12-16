@@ -15,8 +15,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Run all five standalone verification scripts
+      - name: Run all five standalone verification scripts and SHA-256 manifest check
         run: |
+          sha256sum -c SHA256SUMS
           python -I -B scripts/bounds.py
           python -I -B scripts/bounds.py --csv > /tmp/bounds_out.csv
           diff -u scripts/bounds.csv /tmp/bounds_out.csv
