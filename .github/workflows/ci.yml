@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  python:
+    name: Pure-stdlib exact integer/rational verifiers
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run all five standalone verification scripts
+        run: |
+          python -I -B scripts/bounds.py
+          python -I -B scripts/bounds.py --csv > /tmp/bounds_out.csv
+          diff -u scripts/bounds.csv /tmp/bounds_out.csv
+          python -I -B scripts/w_and_broad_checks.py
+          python -I -B scripts/check_addendum.py
+          python -I -B scripts/residue_checks.py
+          python -I -B scripts/contraction_checks.py
+
+  lean:
+    name: Lean 4.36.0 build and Verify.lean axiom audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan
+        run: |
+          curl https://elan.lean-lang.org/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Check zero sorry/native_decide/admit
+        run: |
+          ! grep -rnE '\b(sorry|native_decide|admit)\b' ThreeSitePricing.lean Verify.lean ThreeSitePricing/
+      - name: Fetch Mathlib cache and build
+        run: |
+          lake exe cache get
+          lake build ThreeSitePricing Verify

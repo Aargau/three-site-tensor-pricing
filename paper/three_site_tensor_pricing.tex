@@ -1,0 +1,523 @@
+\pdfoutput=1
+\documentclass[11pt]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{xurl}
+\usepackage{hyperref}
+\usepackage{microtype}
+\raggedbottom
+
+\renewcommand{\UrlBreaks}{\do\/\do\_\do\-}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue,
+  pdftitle={Three-Site Arithmetic Tensor Pricing: Local-Class Gluing, Fixed-Height Prime Deletion, and Labeled-Contraction Rigidity},
+  pdfauthor={Justin Bronder}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{hypothesis}[theorem]{Hypothesis}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Fp}{\mathbb{F}_p}
+\newcommand{\Zp}{\mathbb{Z}_{(p)}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\DD}{\mathcal{D}}
+\newcommand{\pp}{P_{\lambda,p}}
+\newcommand{\pinf}{P_{\infty,p}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\cyc}{\mathrm{cyc}}
+
+\title[Three-Site Arithmetic Tensor Pricing]{Three-Site Arithmetic Tensor Pricing: Local-Class Gluing, Fixed-Height Prime Deletion, and Labeled-Contraction Rigidity}
+
+\author{Justin Bronder}
+\address{Corabo Inc., San Jose, CA, USA}
+\email{bronder@corabo.com}
+\thanks{ORCID: \href{https://orcid.org/0009-0006-0452-8314}{0009-0006-0452-8314}. Companion code and Lean~4.36.0 component verification: \url{https://github.com/Aargau/three-site-tensor-pricing}.}
+\date{December 15, 2026}
+\subjclass[2020]{15A69, 11G50, 14Q20, 68V20}
+\keywords{arithmetic tensor geometry, simultaneous adelic comparison, asymptotic tensor spectrum, local-global lattice gluing, tensor contractions, Lean~4}
+
+\begin{document}
+
+\begin{abstract}
+Which arithmetic properties of an integral three-tensor survive evaluation under the spectral price functionals of OpenAI's simultaneous adelic comparison framework (December 2026)? Conditional on that comparison theorem and Gaussian subgroup cut formula, we separate operations whose modular degeneration vanishes in the price functional from constructions whose three-site loss varies independently across primes at fixed Frobenius norm.
+
+First, sending the scale parameter to infinity yields a residue-field comparison system proving zero local loss at every positive scale for $W$-tensor perturbations $e_{001}+e_{010}+e_{100}+N e_{111}$, cyclic convolution $C_m$, and truncated polynomial or divided-power multiplication $S_{p^a}, D_{p^a}$ at $p$, despite strict modular drops in asymptotic subrank and second-leg singular contraction rank. Second, in $19$-entry binary and unit-flattening direct sums, total first-order loss $\DD(Y)$ has Gelfond--Schneider transcendental exponential $\exp(\DD(Y))$ rather than any rational combination of integer logarithms.
+
+Third, unconditional $\Zp$ row-lattice gluing prescribes local equivalence classes independently at finitely many primes within a rational orbit, and four-square norm padding produces eight $29 \times 29 \times 29$ tensors ($\|T_m\|_F^2 = 656{,}118{,}227{,}110$) sharing rank, unit flattenings, and all three unlabeled primitive contraction-loss suprema while deleting arbitrary subsets of $\{2,3,5\}$ local loss curves; conversely, labeled nonsingular first-order contraction derivatives determine the $\Zp$ class of split tensors.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+\label{sec:intro}
+
+Recent preprints by OpenAI introduce \emph{arithmetic tensor geometry}~\cite{OpenAIATG2026} and \emph{simultaneous adelic comparison}~\cite{OpenAISimul2026}, coupling a single archimedean geometric price functional $H(T)$ for integral tensors placed in Euclidean space to nonarchimedean local price functionals $\pp(T)$ across primes $p$ and scales $\lambda > 0$. On a single site, the global inequality collapses to the classical product formula; on two sites separated by distance $h > 0$, the local price of a rank-$r$ integral matrix with nonzero Smith invariant factors $s_1, \dots, s_r$ reduces to $h \ln \sum_{i=1}^r p^{-\lambda v_p(s_i)/h}$, whose aggregate loss is governed by determinant valuations.
+
+When passing to three noncollinear sites, two foundational structural questions arise:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=*]
+  \item \emph{Survival versus invisibility of modular degeneration:} Which characteristic-$p$ rank or subrank drops produce positive three-site arithmetic loss $L_p(T,\lambda) := H(T) - \pp(T)$, and when does three-site loss exhibit quantitative behavior not explained by outer matrix flattenings, unlabeled edge contraction suprema, or rational combinations of integer logarithms?
+  \item \emph{Local-global compatibility and prime deletion:} Given only coarse global and pairwise invariants of an integral tensor---its Frobenius norm $\|T\|_F$, geometric price $H(T)$, rational rank, unimodular flattenings, and unlabeled primitive contraction-loss suprema on all three edges---how freely can local loss curves $L_p(T,\cdot)$ be prescribed or deleted across primes on actual integral tensors? Conversely, what labeled contraction data uniquely recover the $\Zp$-equivalence class?
+\end{enumerate}
+
+This technical note answers both questions through explicit integral tensor families, separating unconditional algebraic and lattice constructions over $\Z$, $\Zp$, and $\Q$ from price and loss conclusions conditional on the cited axioms of~\cite{OpenAISimul2026,OpenAIATG2026}.
+
+\subsection{Main Results, Scope Boundaries, and Reader's Guide}
+\label{subsec:roadmap}
+
+Throughout this note, all logarithms are natural ($\ln$). Price statements refer to a fixed simultaneous comparison system $(H, \{\pp\})$ satisfying Hypothesis~\ref{hyp:simul} (drawn from Definition~1.2, Theorem~1.3, Lemma~2.1, Corollary~2.2, and Proposition~3.5 of~\cite{OpenAISimul2026}); Section~\ref{sec:zero-loss} additionally invokes the Gaussian subgroup cut formula~\cite[Appendix~A, Theorem~A.1]{OpenAIATG2026} where explicitly indicated. No evaluation oracle for unknown spectral points is assumed anywhere in our proofs or companion scripts: every price inequality is derived analytically from Hypothesis~\ref{hyp:simul} via integral projections, direct-sum folding, and rational basis changes.
+
+Table~\ref{tab:summary} summarizes the main results, their exact hypothesis boundary, and their companion computational or formal verification artifacts. Sections~\ref{sec:zero-loss}--\ref{sec:rigidity} are completely self-contained and hand-checkable; the Python~3.10+ standard-library scripts in \texttt{scripts/} verify finite algebraic identities, Bareiss determinants, modular slice ranks, and outward-rounded rational formula enclosures, while the Lean~4.36.0 modules in \texttt{ThreeSitePricing/} machine-check three component analytic and arithmetic arguments (the translation-invariant strip induction and triangle sharpness for $W$, the rare-letter exponential tail and three-step limit order for $D_p(R_M)$, and the Lagrange four-square norm padding and rational loss bound at $d = 29$) from stated scalar or functional hypotheses rather than axiomatizing the full tensor comparison theory.
+
+\begin{table}[htbp]
+\centering
+\caption{Summary of three-site tensor pricing results, hypothesis boundaries, and verification artifacts.}
+\label{tab:summary}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.25\textwidth}>{\raggedright\arraybackslash}p{0.20\textwidth}>{\raggedright\arraybackslash}p{0.43\textwidth}@{}}
+\toprule
+Result & Hypothesis scope & Statement and companion check \\
+\midrule
+Prop.~\ref{prop:residue} \& Thm.~\ref{thm:zero-loss} (Zero-loss families) & Hyp.~\ref{hyp:simul} (+~\cite[Thm.~A.1]{OpenAIATG2026} for $C_m, S_{p^a}, D_{p^a}$) & $\pinf(\bar{T}) \le \pp(T) \le H(T)$; $L_p = 0$ for $T_N = W + N e_{111}$, $C_m$, and $S_{p^a}, D_{p^a}$ at $p$ (\texttt{Chain.lean}, \texttt{residue\_checks.py}). \\
+\addlinespace[3pt]
+Prop.~\ref{prop:div-power} (Divided-power singular slices) & Unconditional rank; Hyp.~\ref{hyp:simul} matrix price & On $a_0 = 0$, $M(a)U = UW$ over $\Z[a]$; max $\Fp$-rank drops by multiples of $p$ in $[n+1, n+d-1]$ (\texttt{contraction\_checks.py}). \\
+\addlinespace[3pt]
+Prop.~\ref{prop:hidden-det} \& Thm.~\ref{thm:broad} (Broad three-wire pair) & Unconditional algebra; Hyp.~\ref{hyp:simul} prices & Equal $\|T\|_F$, $H$, unit flattenings, and unlabeled edge suprema $h\ln(d/2)$, yet unbounded three-site gap $\delta$ driven by $M$ (\texttt{bounds.py}). \\
+\addlinespace[3pt]
+Thm.~\ref{thm:split-rank} (Split rank-$d$ family $R_M$) & Unconditional basis; Hyp.~\ref{hyp:simul} slopes & Rational rank $d$, unit flattenings, edge suprema $h\ln d$, and $\max(0, 1 - 3e\, d^{-(w-1)/w})a \le D_p(R_M) \le (1 + 3/d)a$ (\texttt{Rare.lean}). \\
+\addlinespace[3pt]
+Prop.~\ref{prop:nineteen} ($19$-ones \& unit-flattening slopes) & Hyp.~\ref{hyp:simul} + Gelfond--Schneider~\cite{Niven1956} & $\DD(Y) = (\ln 2)/(3 + 3^{-2/3})$, so $\exp(\DD(Y))$ is transcendental; extends to unit-flattening sums $R_2 \oplus E^{\oplus j}$ (\texttt{bounds.py}). \\
+\addlinespace[3pt]
+Prop.~\ref{prop:gluing} \& Thm.~\ref{thm:padding} (Dim-$29$ prime deletion) & Unconditional gluing; Hyp.~\ref{hyp:simul} losses & $\Zp$ row-lattice gluing + four-square padding give $8$ tensors ($\|T_m\|_F^2 = 656{,}118{,}227{,}110$) deleting subsets of $\{2,3,5\}$ (\texttt{Padding.lean}). \\
+\addlinespace[3pt]
+Prop.~\ref{prop:rigidity} (Labeled contraction rigidity) & Unconditional over $\Zp$; Hyp.~\ref{hyp:simul} corollary & Mod-$p$ invertible slice counts ($2^{27}$ vs.\ $1$ at $d=28, p=2$) separate $R_m$ from $\Delta_S(d)$; labeled nonsingular slopes fix $\Zp$ class (\texttt{check\_addendum.py}). \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Price Conventions, Residue-Field Limit, and Zero-Loss Families}
+\label{sec:zero-loss}
+
+Let $S \subset \R^2$ be a finite placement of three tensor legs in the Euclidean plane, grouping legs mapped to coincident points. Write $w = w(S) > 0$ for half the perimeter of the convex hull of $S$ (so a line segment of length $h$ has half-perimeter $w = h$, and the unit equilateral triangle has $w = 3/2$). For $r \ge 1$, denote by $\Delta_S(r) := \sum_{j=1}^r e_j^{\otimes |S|}$ the shared-$r$-label diagonal tensor on $S$.
+
+\begin{hypothesis}[Simultaneous adelic comparison axioms~{\cite{OpenAISimul2026}}]\label{hyp:simul}
+We assume the existence of a simultaneous comparison system~\cite[Definition~1.2, Theorem~1.3]{OpenAISimul2026} assigning to every integral tensor $T$ placed at $S$ an archimedean geometric price $H(T)$ and, at each prime $p$ and scale $\lambda > 0$ (for a fixed supported sample realization reused across tensors and scales, with spatial scaling $\pp(T; x) = \lambda P_{1,p}(T; x/\lambda)$), a local price $\pp(T) \in [-\infty, H(T)]$ satisfying:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=*]
+  \item \textbf{Monotonicity, products, scalars, and direct sums:} Write $\Pi$ for $H$ or a fixed realization $\pp$. Tensor products add prices; integral site-local linear maps cannot increase $\Pi$; $\Pi(0) = -\infty$; a nonzero scalar $c \in \Z \setminus \{0\}$ has $H(c) = 0$ and $\pp(c) = -\lambda v_p(c)\ln p$; $\Pi(\Delta_S(r)) = w(S)\ln r$; and for a direct sum $\bigoplus_i T_i$ in disjoint coordinate blocks on every site of $S$,
+  \begin{equation}\label{eq:direct-sum}
+    \Pi\Bigl(\bigoplus_{i} T_i\Bigr) \;=\; w(S)\ln \sum_{i} \exp\bigl(\Pi(T_i)/w(S)\bigr),
+  \end{equation}
+  which also upper-bounds the ordinary sum $\sum_i T_i$ by folding block coordinates via integral addition maps.
+  \item \textbf{Two-site matrices, translation invariance, and bit copying:} On an edge of length $h > 0$, a matrix $M$ of rational rank $r \ge 1$ with nonzero Smith invariant factors $s_1, \dots, s_r$ has $H(M) = h\ln r$ and $\pp(M) = h\ln \sum_{i=1}^r p^{-\lambda v_p(s_i)/h}$. Prices are invariant under Euclidean translations of $S$~\cite[Lemma~2.1]{OpenAISimul2026}, and copying a bit already readable at two sites $b, c \in V$ to the rest of $V$ increases $\Pi$ by at most $(w(V) - \|b - c\|)\ln 2$~\cite[Proposition~3.5]{OpenAISimul2026}.
+  \item \textbf{Concavity and global height bound:} For integral $T \ne 0$, the local loss $L_p(T,\lambda) := H(T) - \pp(T) \ge 0$ is nondecreasing and concave in $\lambda$~\cite[Corollary~2.2]{OpenAISimul2026}, so $L_p(T,\lambda)/\lambda$ is nonincreasing as $\lambda$ increases, $D_p(T) := \lim_{\lambda \downarrow 0} L_p(T,\lambda)/\lambda$ exists, and across all primes
+  \begin{equation}\label{eq:global-height}
+    \sum_p \E L_p(T,\lambda) \;\le\; \lambda \ln\|T\|_F, \qquad
+    \DD(T) \;:=\; \sum_p \E D_p(T) \;=\; \lim_{\lambda \downarrow 0} \frac{1}{\lambda}\sum_p \E L_p(T,\lambda).
+  \end{equation}
+\end{enumerate}
+\end{hypothesis}
+
+Our first deduction passes to the large-scale limit $\lambda \to \infty$, sandwiching $\pp(T)$ between an ordinary characteristic-$p$ spectral functional and $H(T)$.
+
+\begin{proposition}[Large-scale residue-field comparison limit]\label{prop:residue}
+Assume Hypothesis~\ref{hyp:simul}. For every prime $p$ and every integral tensor $A$ on $S$ with $w = w(S) > 0$ whose reduction $\bar{A} \pmod p$ is nonzero, the limit $\pinf(\bar{A}) := \lim_{\lambda \to \infty} \pp(A) \in [0, H(A)]$ exists, depends only on $\bar{A}$ over $\Fp$, is preserved by arbitrary $\Fp$-linear site maps, tensor products, and direct sums, and satisfies
+\begin{equation}\label{eq:sandwich}
+  \pinf(\bar{T}) \;\le\; \pp(T) \;\le\; H(T) \qquad (\forall \lambda > 0)
+\end{equation}
+for every integral tensor $T$ with $\bar{T} \ne 0 \pmod p$.
+\end{proposition}
+
+\begin{proof}
+Because $\bar{A} \ne 0$, restricting each site to the coordinates of a $p$-adic unit entry yields a unit scalar of local price $0$, so $0 \le \pp(A) \le H(A)$. Since $L_p(A,\lambda) = H(A) - \pp(A)$ is nondecreasing in $\lambda$, $\pp(A)$ is nonincreasing and bounded below by $0$, so $\lim_{\lambda \to \infty} \pp(A) \in [0, H(A)]$ exists. If $B = A - pE$ is another integer lift of $\bar{A}$ with $E \ne 0$, then $\pp(pE) \le H(E) - \lambda \ln p$, and folding $A = B + pE$ and $B = A - pE$ via~\eqref{eq:direct-sum} gives the exponential triangle inequality
+\[
+  \bigl|\exp(\pp(A)/w) - \exp(\pp(B)/w)\bigr| \;\le\; \exp\bigl((H(E) - \lambda\ln p)/w\bigr) \;\xrightarrow{\lambda \to \infty}\; 0.
+\]
+Thus $\pinf(\bar{A})$ depends only on $\bar{A}$ (and if $\bar{A} = 0$ with $A = pE \ne 0$, $\pp(A) \to -\infty$). Lifting $\Fp$-linear maps, products, and direct sums to $\Z$ passes Hypothesis~\ref{hyp:simul}(i) to $\pinf$, and monotonicity of $\pp(T)$ in $\lambda$ yields~\eqref{eq:sandwich}.
+\end{proof}
+
+We now establish exact vanishing of local loss for arbitrary integral $e_{111}$-perturbations of the three-qubit $W$ tensor, cyclic convolution $C_m = \sum_{i,j \in \Z/m\Z} e_i \otimes e_j \otimes e_{i+j}$, truncated polynomial multiplication $S_d = \sum_{i+j+k=d-1} e_i \otimes e_j \otimes e_k$ ($0 \le i,j,k < d$), and divided-power multiplication $D_d = \sum_{i+j<d} \binom{i+j}{i} e_i \otimes e_j \otimes e_{i+j}$.
+
+\begin{theorem}[Zero-loss three-site families]\label{thm:zero-loss}
+Assume Hypothesis~\ref{hyp:simul} on a three-site placement $S$ of width $w = w(S) > 0$.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=*]
+  \item \textbf{$W$-tensor perturbations.} For every $N \in \Z$, every prime $p$, and every $\lambda > 0$, the tensor $T_N := e_{001} + e_{010} + e_{100} + N e_{111}$ satisfies $\pp(T_N) = H(T_N) = w\ln 2$, so $L_p(T_N, \lambda) = 0$.
+  \item \textbf{Cyclic convolution and characteristic-$p$ polynomial/divided-power multiplication.} Assume additionally the Gaussian abelian-subgroup cut formula~\cite[Appendix~A, Theorem~A.1]{OpenAIATG2026}. Then for every $m \ge 1$, every prime $p$ \textup{(}including $p \mid m$\textup{)}, and every $\lambda > 0$, $\pp(C_m) = H(C_m) = w\ln m$. Furthermore, $H(S_d) = H(D_d) = w\ln d$ for all $d \ge 1$, and when $d = p^a$ ($a \ge 1$),
+  \[
+    \pp(S_{p^a}) \;=\; \pp(D_{p^a}) \;=\; H(S_{p^a}) \;=\; H(D_{p^a}) \;=\; w a \ln p \qquad (\forall \lambda > 0),
+  \]
+  even though for every $a > 1$ the log asymptotic subrank of $\bar{D}_{p^a}$ over $\Fp$ drops strictly from $h_{p^a}$ to $a h_p < h_{p^a}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(i), first note an integral degree-extraction principle: assigning integer degrees to basis vectors at each site, taking $k$ tensor copies, projecting each site onto fixed aggregate local degrees summing to $k$ times the minimum (or maximum) total degree, and folding the $O(k^{O(1)})$ profile blocks recovers the $k$-th tensor power of the extreme-degree part at overhead $O(\ln k)$; dividing by $k$ and sending $k \to \infty$ shows that keeping only minimum-degree or maximum-degree terms cannot increase $\Pi \in \{H, \pp\}$.
+
+For any finite site set $A \subset \R^2$, let $X_A := \sum_{i \in A} x_i$ denote the single-excitation state ($1$ = vacuum at unexcited sites, $x_i$ = single excitation at $i$). Since $X_A$ is the minimum-degree part of $\prod_{i \in A}(1 + x_i) - 1$, which is an integral image of $\Delta_A(2)$, we have $\Pi(X_A) \le w(A)\ln 2$. Next suppose $A \cap B = \{b, c\}$ ($b \ne c$) and $V = A \cup B$. In $X_A \otimes X_B$, map the two input bits at each overlap site $i \in \{b,c\}$ (with $\beta_b = 1, \beta_c = -1$) to two output bits $x_i, y_i$ via
+\[
+  00 \mapsto 1, \qquad 10 \mapsto x_i + y_i, \qquad 01 \mapsto \beta_i y_i, \qquad 11 \mapsto \beta_i x_i y_i,
+\]
+leaving exclusive sites $i \notin \{b,c\}$ as $x_i$. The two $y_b y_c$ cross terms carry signs $\beta_c + \beta_b = 0$ and cancel (verified across $81$ overlap sizes in \texttt{scripts/w\_and\_broad\_checks.py}), leaving maximum $y$-degree part $F = X_A(y_b - y_c) + X_{B \setminus A}(y_b + y_c)$. Complementing the auxiliary $y$-bit at $c$ makes the sector bit readable at both $b$ and $c$; by Hypothesis~\ref{hyp:simul}(ii), copying it to all of $V$ adds at most $(w(V) - \|b-c\|)\ln 2$, and flipping the sign of $A$-excitations on the zero sector produces $X_V \otimes \Delta_V(2)$, yielding the joining inequality
+\begin{equation}\label{eq:joining}
+  \Pi(X_A) + \Pi(X_B) \;\ge\; \Pi(X_{A \cup B}) + \|b - c\|\ln 2.
+\end{equation}
+For linearly independent $u, v \in \R^2$, chaining $n + 1$ translates of the parallelogram $Q = \{0, u, v, u+v\}$ along $v$, restricting to two opposite endpoints at distance $(n+1)\|v\|$, and sending $n \to \infty$ gives $\Pi(X_Q) \ge (\|u\| + \|v\|)\ln 2$; joining the two triangles $\{0, u, v\}$ and $\{u, v, u+v\}$ of $Q$ along $\{u, v\}$ then forces $\Pi(X_S) = w(S)\ln 2$ on both triangles (machine-checked in \texttt{ThreeSitePricing/Chain.lean}, Theorems \textup{\texttt{Strip.finite\_chain}}, \textup{\texttt{Strip.tile\_lower}}, and \textup{\texttt{Strip.sharp\_triangles}}), with collinear and coincident triples following by endpoint restriction and continuity. Extracting the minimum-degree part $X_S = T_0$ of $T_N$ gives $\pp(T_N) \ge \pp(X_S) = w\ln 2$. Conversely, for $N = 0$ we already have $H(T_0) = w\ln 2$, while for $N \ne 0$ choosing $t \in \overline{\Q}$ with $t^2 = N$ gives $2t T_N = (e_0 + t e_1)^{\otimes 3} - (e_0 - t e_1)^{\otimes 3}$ over $\overline{\Q}$, so $H(T_N) \le w\ln 2$. Hypothesis~\ref{hyp:simul} ($\pp \le H$) forces $\pp(T_N) = H(T_N) = w\ln 2$.
+
+For~(ii), the support of $C_m$ is a subgroup of $(\Z/m\Z)^3$ of size $m^2$ whose three nontrivial cuts all have rank $m$, matching $\Delta_S(m)$, so~\cite[Theorem~A.1]{OpenAIATG2026} over $\Q$ and $\Fp$ yields $H(C_m) = \pinf(\bar{C}_m) = w\ln m$, and Proposition~\ref{prop:residue} forces $\pp(C_m) = w\ln m$. Reversing the third leg of $C_d$ makes every index triple sum to $d-1$ or $2d-1$; projecting $C_d^{\otimes k}$ onto leg index sums $(u_1, u_2, k(d-1) - u_1 - u_2)$ eliminates carries across at most $(k(d-1)+1)^2$ blocks, giving $H(S_d) \le w\ln d$. Projecting low base-$b$ digits similarly gives $H(S_{bc}) \ge H(S_b) + H(S_c)$, and when $d = p^a$, the $\Fp$-algebra isomorphism $\Fp[\Z/p^a\Z] \cong \Fp[t]/(t^{p^a})$ ($t = g - 1$) identifies $\bar{C}_{p^a}$ with $\bar{S}_{p^a}$ up to output reversal, so $\pinf(\bar{S}_{p^a}) = w\ln(p^a) \le H(S_{p^a})$. Factoring general $d$ into prime powers proves $H(S_d) = w\ln d$ for all $d$, and factorial rescaling over $\Q$ gives $H(D_d) = H(S_d) = w\ln d$. When $d = p^a$, Lucas's theorem factors $\binom{i+j}{i} \pmod p$ digit-by-digit in base $p$ and annihilates carries, while invertible factorials $0!, \dots, (p-1)! \in \Fp^\times$ identify $\bar{D}_p \simeq \bar{S}_p$, giving $\bar{D}_{p^a} \simeq \bar{D}_p^{\otimes a} \simeq \bar{S}_p^{\otimes a}$ and $\pinf(\bar{D}_{p^a}) = a \pinf(\bar{S}_p) = w a \ln p$; Proposition~\ref{prop:residue} closes $\pp(S_{p^a}) = \pp(D_{p^a}) = w a \ln p$. Finally, by Strassen's tight-support theorem~\cite[Corollary~4.5]{Strassen1991} and Pebody's theorem~\cite[Theorem~4]{Pebody2016}, the log asymptotic subrank of $S_d$ over any field is the maximum entropy $h_d = \ln(\sum_{j=0}^{d-1}\rho^j) - \frac{d-1}{3}\ln\rho$ on $\{0,\dots,d-1\}$ with mean $(d-1)/3$ ($\sum_{j=0}^{d-1}(3j - d + 1)\rho^j = 0$, $\rho \in (0,1)$). An independent base-$p$ digit sum assigns equal mass to $1$ and $p$, whereas the unique maximum-entropy law on $\{0,\dots,p^a-1\}$ is strictly decreasing, so $a h_p < h_{p^a}$ for all $a > 1$ (e.g., $h_4 - 2h_2 \approx 0.010878$ nats at $p=2$, verified in \texttt{scripts/residue\_checks.py}).
+\end{proof}
+
+Before leaving divided-power multiplication, we record that its second-leg \emph{singular} matrix contractions detect every prime factor in a shifted interval $[n+1, n+d-1]$ invariantly over $\Z$, even when all three full outer flattenings are unimodular ($n = 0$).
+
+\begin{proposition}[Divided-power second-leg singular contractions]\label{prop:div-power}
+For integers $n \ge 0$ and $d \ge 2$, define the shifted divided-power tensor $T_{n,d} := \sum_{i+j<d} \binom{n+i+j}{j} e_i \otimes e_j \otimes e_{i+j}$. Contracting the second leg with $a = (a_0, \dots, a_{d-1})$ yields the lower-triangular $d \times d$ matrix $M(a)_{ki} = a_{k-i}\binom{n+k}{k-i}$ ($k \ge i$), with $\det M(a) = a_0^d$. On the singular hyperplane $a_0 = 0$:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=*]
+  \item \textbf{Unconditional polynomial conjugacy and minor divisibility.} Let $W := M(e_1^*)$, whose nonzero entries form $\diag(n+1, n+2, \dots, n+d-1)$ on rows $1,\dots,d-1$ and columns $0,\dots,d-2$. There exists a lower-triangular matrix $U \in \Z[a_1,\dots,a_{d-1}]^{d \times d}$ with diagonal $(a_1^n, a_1^{n+1}, \dots, a_1^{n+d-1})$ such that $M(a)U = UW$. Consequently, for every $1 \le \ell \le d-1$, every $\ell \times \ell$ minor of $M(a)$ is divisible over $\Z[a_1,\dots,a_{d-1}]$ by $D_\ell := \gcd(\text{$\ell$-minors of $W$})$, and for every prime $p$,
+  \begin{equation}\label{eq:sing-rank}
+    \max_{a \in \Fp^d,\, a_0 = 0} \rk_{\Fp} M(a) \;=\; d - 1 - \Bigl(\Bigl\lfloor \frac{n+d-1}{p} \Bigr\rfloor - \Bigl\lfloor \frac{n}{p} \Bigr\rfloor\Bigr),
+  \end{equation}
+  attained whenever $a_1 \not\equiv 0 \pmod p$.
+  \item \textbf{Conditional unit-edge matrix price.} Under Hypothesis~\ref{hyp:simul}(ii) on a unit-length edge ($h = 1$), for every prime $p$ and scale $\lambda > 0$,
+  \begin{equation}\label{eq:sing-price}
+    \max_{a \in \Z^d,\, a_0 = 0} \pp\bigl(M(a)\bigr) \;=\; \ln \sum_{k=n+1}^{n+d-1} p^{-\lambda v_p(k)},
+  \end{equation}
+  attained by every $a \in \Z^d$ with $a_0 = 0$ and $p \nmid a_1$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+In the divided-power lattice $\bigoplus_{k=0}^{n+d-1} \Z[a_1,\dots,a_{d-1}] b_k$ ($b_k := x^k/k! \bmod x^{n+d}$), multiplication on the tail $\operatorname{span}(b_n, \dots, b_{n+d-1})$ by $x$ has matrix $W$, while multiplication by $f = \sum_{j=1}^{d-1} a_j b_j$ has matrix $M(a)$. Since $f^k / k! = \sum_{r \ge k} c_{k,r}(a) b_r$ has integer polynomial coefficients $c_{k,r}(a) \in \Z[a_1,\dots,a_{d-1}]$ counting block-ordered set partitions with leading term $c_{k,k}(a) = a_1^k$, substituting $x \mapsto f$ on the tail gives $M(a)U = UW$ over $\Z[a_1,\dots,a_{d-1}]$. Over $\Z[a_1^{\pm 1}, a_2, \dots, a_{d-1}]$, Cauchy--Binet on $M(a) = U W U^{-1}$ shows every $\ell$-minor of $M(a)$ is divisible by $D_\ell$; since multiplying by $a_1^K$ merely shifts monomial degrees in $a_1$, $D_\ell$ divides every coefficient of the $\ell$-minor over $\Z$, surviving all integer specializations (including $a_1 \equiv 0 \pmod p$). Modulo $p$, $W$ has exactly $d - 1 - (\lfloor (n+d-1)/p\rfloor - \lfloor n/p\rfloor)$ nonzero entries, proving~\eqref{eq:sing-rank} (verified across $271{,}839$ singular contractions in \texttt{scripts/contraction\_checks.py}).
+
+For~(ii), $M(0) = 0$ has price $-\infty$. For $M(a) \ne 0$, let $u_1 \le \dots \le u_d$ and $v_1 \le \dots \le v_d$ be the sorted $p$-adic Smith valuations of $M(a)$ and $W$ (with $u_d = v_d = +\infty$, and $\{v_1, \dots, v_{d-1}\} = \{v_p(n+1), \dots, v_p(n+d-1)\}$ over the PID $\Zp$). Minor divisibility gives $\sum_{i=1}^\ell u_i \ge \sum_{i=1}^\ell v_i$ for all $1 \le \ell \le d-1$, whence for all $t \ge 0$,
+\[
+  \sum_{i=1}^d (t - u_i)_+ \;=\; \max_{0 \le \ell \le d}\Bigl(\ell t - \sum_{i=1}^\ell u_i\Bigr) \;\le\; \max_{0 \le \ell \le d}\Bigl(\ell t - \sum_{i=1}^\ell v_i\Bigr) \;=\; \sum_{i=1}^d (t - v_i)_+.
+\]
+Integrating against $c^2 e^{-ct}\,dt$ on $[0,\infty)$ with $c = \lambda \ln p$ yields $\sum_{u_i < \infty} p^{-\lambda u_i} \le \sum_{k=n+1}^{n+d-1} p^{-\lambda v_p(k)}$, and taking logarithms gives~\eqref{eq:sing-price}, with equality at $a_1 \in \Zp^\times$ since $U \in \mathrm{GL}_d(\Zp)$.
+\end{proof}
+
+Proposition~\ref{prop:div-power} underscores a crucial bridge to Section~\ref{sec:three-wire}: a contraction can decrease $H$ and $\pp$ simultaneously, so a rank drop on singular slices of $T_{0,4} = D_4$ at $p = 2$ (from $3$ to $2$) produces zero three-site loss on the parent tensor ($L_2(D_4, \lambda) = 0$ by Theorem~\ref{thm:zero-loss}(ii)). To obtain genuine three-site arithmetic loss while keeping outer flattenings unimodular, we next turn to cyclic matrix-product and three-wire constructions.
+
+\section{Three-Wire Families, First-Order Slopes, and Irrational Geometry Weights}
+\label{sec:three-wire}
+
+First, checking all three outer one-versus-two flattenings for unit Smith factors does not exclude hidden block-determinant losses inside a binary tensor.
+
+\begin{proposition}[Binary hidden-determinant control with identity flattenings]\label{prop:hidden-det}
+For each integer $m \ge 2$, set $r = m + 1$, $s = 8\lceil \sqrt{r}\rceil$, $R = sr$, and $d = R^2$. Let $A := I_s \otimes (J_r - I_r) \in \{0,1\}^{R \times R}$, and form $B \in \{0,1\}^{R \times R}$ by changing entry $(1,1)$ to $1$ and $(2,3)$ to $0$ in each $r \times r$ block. For $X \in \{A, B\}$, place a copy of $X$ on each oriented edge $1 \to 2 \to 3 \to 1$ in coordinate spaces $M_i \cong \Z^d$ ($i \in \{1,2,3\}$) to form the matrix-multiplication-type product $K(X)$, and adjoin disjoint spaces $U_i \cong \Z^d$ and $\langle z_i \rangle \cong \Z$ on each site $i$ with $T(X) := K(X) + \sum_{i=1}^3 \sum_{j=1}^d e_j^{M_i} \otimes e_j^{U_{i+1}} \otimes z_{i+2} \in \{0,1\}^{(2d+1)^3}$ \textup{(}cyclic indices\textup{)}. Then:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=*]
+  \item \textbf{Unconditional outer invariants.} Both $T(A)$ and $T(B)$ have $(Rm)^3 + 3R^2$ ones \textup{(}hence identical Frobenius norm\textup{)}, belong to the same rational orbit \textup{(}and the same $\Zp$-orbit for every $p \nmid m$\textup{)}, and contain a $(2d+1) \times (2d+1)$ permutation-identity minor in every one-versus-two flattening.
+  \item \textbf{Conditional three-site separation.} Under Hypothesis~\ref{hyp:simul} on the unit equilateral triangle ($w = 3/2$), $H(T(A)) = H(T(B))$, while for every prime $p$ and scale $\lambda \ge 1$, $\pp(T(B)) - \pp(T(A)) > 0$ if and only if $p \mid m$ \textup{(}specifically, $\ge 0.122491$ nats at $m = p = 2, \lambda = 1$\textup{)}.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Each $r \times r$ block of $A$ and $B$ has $rm$ ones; subtracting row $1$ from rows $2,\dots,r$ makes each block of $B$ unimodular, while each block of $A$ has Smith factors $(1,\dots,1,m)$. In the site-$i$ flattening of $T(X)$, the $d$ columns $U_{i+1} \otimes z_{i+2}$, the $d$ columns $z_{i+1} \otimes M_{i+2}$, and one matched column from $M_{i+1} \otimes U_{i+2}$ are disjoint from $K(X)$ and form a $(2d+1)\times(2d+1)$ identity minor (checked explicitly at $m = 2$, site dimension $4609$, $891{,}648$ ones in \texttt{scripts/residue\_checks.py}). Changing outgoing edge factors over $\Q$ (and $\Zp$ for $p \nmid m$) by $F_i$ on $M_i$ and contragrediently $F_i^{-\top}$ on $U_{i+1}$ sends $T(A)$ to $T(B)$, giving $H(T(A)) = H(T(B))$ and $\pp(T(A)) = \pp(T(B))$ for $p \nmid m$. On the unit equilateral triangle, projecting $T(B)$ to $M_1, M_2, M_3$ gives three unit-distance rank-$R$ identity wires of total price $3\ln R = \frac{3}{2}\ln(R^2)$, whereas folding $K(A)$ with the three rank-$d$ wires $G_i$ at $w = 3/2$ gives
+\[
+  \pp(T(A)) \;\le\; \frac{3}{2}\ln\Bigl(\bigl[s\bigl(m + p^{-\lambda v_p(m)}\bigr)\bigr]^2 + 3 R^{4/3}\Bigr).
+\]
+When $p \mid m$ and $\lambda \ge 1$, $\delta := 1 - p^{-\lambda v_p(m)} \ge 1/2$ and $s \ge 8 r^{1/2}$ ($r \ge 3$), so $(R^2 - s^2(r - \delta)^2)/R^{4/3} = (s^{2/3}/r^{1/3})(2\delta - \delta^2/r) \ge 4(1 - 1/12) = 11/3 > 3$, giving $\pp(T(A)) < 3\ln R \le \pp(T(B))$.
+\end{proof}
+
+We next analyze a three-wire broad-plus-diagonal family $B(C,N)$ (extending the three-wire core of~\cite[\S 1.2]{OpenAIATG2026}) that matches not only height and unit flattenings, but also all three \emph{unlabeled} primitive edge contraction-loss suprema, while exhibiting an unbounded three-site price gap driven by an explicit scalar parameter $M$.
+
+\begin{theorem}[Broad-plus-diagonal finite-scale loss and matched pair]\label{thm:broad}
+Let $d = q + 1 \ge 3$ with basis $e_0, e_1, \dots, e_q$, place three sites at edge lengths $(1, \ell, \ell)$ with $1/2 \le \ell \le 1$ ($w = 1/2 + \ell$), and for integers $C, N \ge 1$ define
+\begin{equation}\label{eq:broad-def}
+  B(C, N) \;:=\; C e_0^{\otimes 3} + \sum_{i=1}^q \sum_{\cyc} e_0 \otimes e_i \otimes e_i + N \sum_{i=1}^q e_i^{\otimes 3}.
+\end{equation}
+For $M \ge 2$, set $A := B(M, M)$, $B_* := B(M^3, 1)$, $t := \lambda v_p(M)\ln p$, and $m_* := \min\bigl(t,\, (w - 1)\ln q\bigr)$.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=*]
+  \item \textbf{Conditional finite-scale price and loss bounds.} Under Hypothesis~\ref{hyp:simul}, $A$ and $B_*$ share a common geometric price $G = H(A) = H(B_*) \in [w\ln q,\, w\ln(q+2)]$, satisfy $\pp(A) = \pp(B_*)$ for $p \nmid M$, and obey
+  \begin{equation}\label{eq:broad-bounds}
+    \max(\ln d,\, w\ln q - t) \;\le\; \pp(A) \;\le\; U := w\ln\bigl(q^{1/w} + 2 q^{\ell/w} + q e^{-t/w}\bigr),
+  \end{equation}
+  so $m_* - w\ln 4 \le L_p(A,\lambda) \le m_* + w\ln(1 + 2/q)$, and $L_p(A,\lambda) = 0$ identically at $\ell = 1/2$.
+  \item \textbf{Matched pair at $q = M^2(M^2 + 1)$.} Unconditionally, $\|A\|_F^2 = 3q + (q+1)M^2 = 4q + M^6 = \|B_*\|_F^2$, every one-versus-two flattening of $A$ and $B_*$ has a $d \times d$ unit minor, and at every prime $p$, scale $\lambda > 0$, and edge of length $h \in \{1, \ell\}$, the supremum of matrix loss over $p$-primitive covectors equals $h\ln(d/2)$ for both $A$ and $B_*$ \textup{(}whereas \emph{labeled} slices such as $e_0^*$ differ\textup{)}. Their conditional price gap $\delta := L_p(A,\lambda) - L_p(B_*,\lambda) = \pp(B_*) - \pp(A)$ satisfies
+  \begin{equation}\label{eq:broad-gap}
+    w\ln q - U \;\le\; \delta \;\le\; \min\bigl\{t,\, w\ln(q+2) - \ln d\bigr\},
+  \end{equation}
+  which grows as $\min(\lambda, 4(w-1))k\ln p + O(1)$ along $M = p^k$ for fixed $\ell > 1/2$ and $\lambda > 0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Applying $\diag(M, 1, \dots, 1)$ on all three sites maps $A$ to $M B_*$, proving $H(A) = H(B_*) =: G$, $\pp(A) = \pp(B_*)$ for $p \nmid M$, and $\delta = \pp(B_*) - \pp(A) \le t$. Projecting away from $e_0$ leaves $\Delta_S(q)$ on $B_*$ and $M\Delta_S(q)$ on $A$, giving $G \ge \pp(B_*) \ge w\ln q$ and $\pp(A) \ge w\ln q - t$. Setting $u = \sum_{i=1}^q e_i$, the identity $B_* = \sum_{i=1}^q (e_0 + e_i)^{\otimes 3} + (M^3 - q)e_0^{\otimes 3} - \sum_{\cyc} e_0 \otimes e_0 \otimes u$ writes $B_*$ as $\Delta_S(q)$ folded with an integral image of $X_S$, so $G \le w\ln(q+2)$ by Theorem~\ref{thm:zero-loss}(i). Contracting the third leg onto the unit-length base by $e_0^*$ gives $\diag(M, 1, \dots, 1)$ (unit determinant for $p \nmid M$), while contracting by $e_0^* + e_1^*$ has determinant $M(M+1) - 1 \equiv -1 \pmod p$ for $p \mid M$, giving $\pp(A) \ge \ln d$ in all cases. For the upper bound $U$, absorb $M e_0^{\otimes 3}$ into the $i = 1$ wire terms via
+\[
+  e_0 \otimes (e_1 + M e_0) \otimes (e_1 + e_0) + (e_1 - M e_0) \otimes e_0 \otimes e_1 + (e_1 - e_0) \otimes e_1 \otimes e_0 \;=\; \sum_{\cyc} e_0 \otimes e_1 \otimes e_1 + M e_0^{\otimes 3}
+\]
+(verified in \texttt{scripts/bounds.py}); leaving $i > 1$ unchanged yields three rank-$q$ unit-Smith wires on edges $(1, \ell, \ell)$ plus $M\Delta_S(q)$, whose direct-sum fold gives~\eqref{eq:broad-bounds}. Since $q^{1/w} = q e^{-(w-1)(\ln q)/w}$ and $q^{\ell/w} = q e^{-(1/2)(\ln q)/w} \le q e^{-(w-1)(\ln q)/w}$ ($\ell \le 1$), each of the four terms in $U$ is at most $q e^{-m_*/w}$, giving $U \le w\ln q - m_* + w\ln 4$ and the uniform two-sided loss estimate. At $\ell = 1/2$ ($w = 1$), two size-$d$ wires from the midpoint site to the endpoints realize $A$ at cost $\ln d$, matching $\pp(A) \ge \ln d$.
+
+For~(ii), direct algebra gives $\|A\|_F^2 = \|B_*\|_F^2$ at $q = M^2(M^2+1)$, and in any flattening of $B(C,N)$, columns $(1,1)$ and $\{(0,i)\}_{i=1}^q$ have unit determinant after eliminating the single $N$ entry. Contracting any leg by a $p$-primitive covector $(a, x) \in \Z \times \Z^q$ yields $K = \bigl(\begin{smallmatrix} Ca & x^\top \\ x & \diag(a + Nx_i) \end{smallmatrix}\bigr)$, which always has $\Fp$-rank $\ge 2$ (if $a \equiv 0$, a unit $x_i$ gives minor $-x_i^2$; if $a \not\equiv 0$, either some $a + Nx_i \equiv 0$ gives $-x_i^2$, or the $q \times q$ diagonal block is invertible, checked across $17{,}092$ residue covectors in \texttt{scripts/w\_and\_broad\_checks.py}), capping matrix loss at $h\ln(d/2)$. Conversely, $a = 0, x = (1, p^k, \dots, p^k)$ gives $\det K = -N^{q-1} p^{k(q-1)}(1 + (q-1)p^k) \ne 0$ with only a $2 \times 2$ unit block modulo $p^k$, so matrix loss approaches $h\ln(d/2)$ as $k \to \infty$ for both tensors. Combining $\pp(B_*) \ge w\ln q$ with~\eqref{eq:broad-bounds} and $\pp(A) \ge \ln d$ proves~\eqref{eq:broad-gap}.
+\end{proof}
+
+Table~\ref{tab:broad-numeric} lists nine outward-rounded certified intervals from~\eqref{eq:broad-bounds}--\eqref{eq:broad-gap} on the unit equilateral triangle ($\ell = 1, w = 3/2$) at $M = 30$, $q = 810{,}900$, $d = 810{,}901$, reproduced by \texttt{python -I -B scripts/bounds.py}.
+
+\begin{table}[htbp]
+\centering
+\caption{Outward-rounded certified bounds (in nats) for Theorem~\ref{thm:broad} on the unit equilateral triangle ($w = 3/2$) at $M = 30$, $q = 810{,}900$, $d = 810{,}901$.}
+\label{tab:broad-numeric}
+\small
+\begin{tabular}{@{}rrrcc@{}}
+\toprule
+$p$ & $\lambda$ & $m_*$ (approx.) & Certified $L_p(A, \lambda)$ enclosure & Certified gap $\delta = L_p(A,\lambda) - L_p(B_*,\lambda)$ \\
+\midrule
+$2$ & $1$  & $0.693147$ & $[0.618436,\, 0.693151]$ & $[0.618436,\, 0.693148]$ \\
+$2$ & $4$  & $2.772589$ & $[2.493773,\, 2.772593]$ & $[2.493773,\, 2.772589]$ \\
+$2$ & $12$ & $6.802950$ & $[4.983136,\, 6.802953]$ & $[4.983136,\, 6.802953]$ \\
+\addlinespace[3pt]
+$3$ & $1$  & $1.098612$ & $[1.001450,\, 1.098616]$ & $[1.001450,\, 1.098613]$ \\
+$3$ & $4$  & $4.394449$ & $[3.687320,\, 4.394453]$ & $[3.687320,\, 4.394450]$ \\
+$3$ & $12$ & $6.802950$ & $[5.147941,\, 6.802953]$ & $[5.147941,\, 6.802953]$ \\
+\addlinespace[3pt]
+$5$ & $1$  & $1.609438$ & $[1.474582,\, 1.609442]$ & $[1.474582,\, 1.609438]$ \\
+$5$ & $4$  & $6.437752$ & $[4.623541,\, 6.437756]$ & $[4.623541,\, 6.437752]$ \\
+$5$ & $12$ & $6.802950$ & $[5.154912,\, 6.802953]$ & $[5.154912,\, 6.802953]$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Next we show that this phenomenon persists even for \emph{rationally split} tensors of rational rank equal to dimension $d$, and persists at first order as $\lambda \downarrow 0$.
+
+\begin{theorem}[Split rank-$d$ family $R_M$ and first-order slope bounds]\label{thm:split-rank}
+Let $q \ge 4$ be even, $d = q + 2$, and take basis $e_0, e_1, \dots, e_q, z$ with alternating signs $\epsilon_i = (-1)^{i+1}$ ($\sum_{i=1}^q \epsilon_i = 0$), $u = \sum_{i=1}^q \epsilon_i e_i$, and $f = e_0 - m^2 z$. For any integer $m \ge 1$, define
+\begin{equation}\label{eq:rm-def}
+  R_m \;:=\; m^{-2}\Biggl[\sum_{i=1}^q \epsilon_i (e_0 + m e_i)^{\otimes 3} + (e_0 - m u)^{\otimes 3} - (e_0 - m^2 z)^{\otimes 3}\Biggr].
+\end{equation}
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=*]
+  \item \textbf{Unconditional integral structure.} $R_m$ has integral coordinates
+  \begin{equation}\label{eq:rm-expand}
+    R_m \;=\; \sum_{\cyc} e_0 \otimes (C + f \otimes z) + m\Biggl(\sum_{i=1}^q \epsilon_i e_i^{\otimes 3} - u^{\otimes 3}\Biggr) + m^4 z^{\otimes 3},
+  \end{equation}
+  where $C := \diag(\epsilon_1,\dots,\epsilon_q) + u u^\top$ has $\det C = \prod_{i=1}^q \epsilon_i = 1$, squared Frobenius norm
+  \begin{equation}\label{eq:rm-norm}
+    N(m) \;:=\; \|R_m\|_F^2 \;=\; 3q(q+1) + 3 + 3m^4 + (q^3 - q)m^2 + m^8,
+  \end{equation}
+  rational rank $d$ \textup{(}with basis matrix $V$ of determinant $\pm m^d$, whose inverse columns indexed by $e_0, e_i, z$ have denominators dividing $1, m, m^2$\textup{)}, and unimodular $e_0^*$-slice \textup{(}hence unit Smith factors in all three flattenings\textup{)}.
+  \item \textbf{Conditional prices, matched diagonal, and asymptotic first-order slope.} Under Hypothesis~\ref{hyp:simul} on sites of edge lengths $(1, \ell, \ell)$ with $1/2 < \ell \le 1$ ($w = 1/2 + \ell$), for every $M \ge 2$ and prime $p$, $H(R_M) = w\ln d$, both $R_M$ and $\Delta_S(d)$ have unlabeled primitive contraction-loss supremum $h\ln d$ on every edge of length $h$, and with $t = \lambda a$ ($a := v_p(M)\ln p$),
+  \begin{equation}\label{eq:rm-upper}
+    \pp(R_M) \;\le\; w\ln\bigl((d-1)^{1/w} + 2(d-1)^{\ell/w} + (d-1)e^{-t/w} + e^{-4t/w}\bigr).
+  \end{equation}
+  Moreover, the first-order slopes $D_p(R_M)$ and $\DD(R_M)$ satisfy
+  \begin{equation}\label{eq:rm-slope}
+    \max\bigl\{0,\, 1 - 3e\, d^{-(w-1)/w}\bigr\}\, a \;\le\; D_p(R_M) \;\le\; \Bigl(1 + \frac{3}{d}\Bigr)a,
+  \end{equation}
+  so $\DD(R_M)/\ln M \in \bigl[\max(0, 1 - 3e\, d^{-(w-1)/w}),\, 1 + 3/d\bigr]$ converges to $1$ as $d \to \infty$ \textup{(}whereas at $\ell = 1/2$, $L_p(R_M, \lambda) = 0$ for every $d$\textup{)}. At $q = 26, d = 28, M = p = 2, \ell = 1$, $\|R_2\|_F^2 = 72{,}613 = 28 + 269^2 + 12^2 + 8^2 + 4^2$ matches a zero-loss unimodular shear of $\Delta_S(28)$, while $L_2(R_2, 12) \ge \frac{3}{2}\ln\frac{28}{27 + 27/256 + 2^{-32}} > 0.04870$ and $\DD(R_2) > 0.0040586$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Because $\sum_{i=1}^q \epsilon_i + 1 - 1 = 0$ and the linear terms in $m$ cancel,~\eqref{eq:rm-def} expands to~\eqref{eq:rm-expand} over $\Z$, and disjointness of the three support classes gives~\eqref{eq:rm-norm} (verified across $15$ pairs $(q,M)$ in \texttt{scripts/w\_and\_broad\_checks.py}). Adding the $\epsilon_i$-signed sum of the first $q$ columns of $V$ to column $q+1$ recovers $e_0$, leaving $q$ pivots of size $m$ and one of size $m^2$, so $|\det V| = m^d$ and the inverse denominator bounds follow (checked in \texttt{scripts/bounds.py}). The $e_0^*$-slice is block-diagonal with blocks $C$ ($\det C = 1$) and $\bigl(\begin{smallmatrix} 0 & 1 \\ 1 & -m^2 \end{smallmatrix}\bigr)$ ($\det = -1$), hence unimodular.
+
+Under Hypothesis~\ref{hyp:simul}, $R_M \simeq_{\Q} \Delta_S(d)$ gives $H(R_M) = w\ln d$, and for $p \nmid M$, $V \in \mathrm{GL}_d(\Zp)$ gives $L_p(R_M,\lambda) = 0$. On each edge of length $h$, primitivity gives at least one unit Smith factor, while perturbing the rank-$1$ slice $z^*(R_M) = f f^\top$ to $z^* + p^k\sum_{i=0}^q e_i^*$ yields full rational rank with one unit Smith factor and $d-1$ factors divisible by $p^k$, approaching loss $h\ln d$ as $k \to \infty$ (matching $\Delta_S(d)$). Each cyclic wire in~\eqref{eq:rm-expand} has $q + 1 = d - 1$ unit Smith factors; folding the three wires with the $d-1$ internal cubes of scale $M$ (splitting $-u^{\otimes 3}$ or bounding the $q+1$ signed cubes directly via $q+1 = d-1$ blocks) and $M^4 z^{\otimes 3}$ gives~\eqref{eq:rm-upper}.
+
+For the lower bound in~\eqref{eq:rm-slope} when $a > 0$, concavity gives $D_p(R_M) \ge L_p(R_M, \lambda)/\lambda$; substituting $\lambda = w/a$ ($t = w$) into~\eqref{eq:rm-upper}, factoring out $e^{-1}$, and using $\ell \le 1$ and $\ln(1+x) \le x$ yields
+\[
+  \frac{D_p(R_M)}{a} \;\ge\; 1 - \ln\frac{d - 1 + e^{-3} + e\bigl((d-1)^{1/w} + 2(d-1)^{\ell/w}\bigr)}{d} \;\ge\; 1 - 3e\, d^{-(w-1)/w}.
+\]
+For the upper bound in~\eqref{eq:rm-slope}, fix $\tau \in (1/d, 1)$ and $k = \lfloor \tau n \rfloor$. In the $d^n$-term rational diagonal expansion of $R_M^{\otimes n}$, let $G$ sum the $g_n$ words using $-f^{\otimes 3}$ at most $k$ times, and $F$ sum the remaining $b_n = d^n - g_n$ words. Multiplying by $M^{2n}$ clears all denominators: $\widetilde{F} := M^{2n} F$ is an integral image of $\Delta_S(b_n)$, so $\pp(\widetilde{F}) \le w\ln b_n$. Because only $f$ involves $z$, projecting each leg of $\widetilde{G} := M^{2n} G$ onto standard basis words with at most $k$ occurrences of $z$ preserves $\widetilde{G}$, and composing on each leg with the integral operator $M^{n+k}(V^{-1})^{\otimes n}$ maps $\widetilde{G}$ onto $M^{3(n+k)}$ times a signed size-$g_n$ diagonal, so $\pp(\widetilde{G}) \ge w\ln g_n - 3(n+k)t$. Folding $\widetilde{G} = M^{2n} R_M^{\otimes n} - \widetilde{F}$, dividing inside the exponential by $e^{-2nt/w}$, and using $k \le \tau n$ yields
+\[
+  g_n \exp\bigl(-n(1 + 3\tau)t/w\bigr) - b_n \exp(2nt/w) \;\le\; \exp\bigl(n\pp(R_M)/w\bigr).
+\]
+Under uniform letter draws, $b_n \le d^n \bigl[e^{-s\tau}(1 + (e^s - 1)/d)\bigr]^n$ for all $s > 0$, giving $b_n \le d^n e^{-c(\tau)n}$ with $c(\tau) > 0$ since $\tau > 1/d$. Holding $\tau$ and $t < w c(\tau)/(3(1+\tau))$ fixed and sending $n \to \infty$ forces $\pp(R_M) \ge w\ln d - (1 + 3\tau)t$; taking $\lambda \downarrow 0$ and finally $\tau \downarrow 1/d$ yields $D_p(R_M) \le (1 + 3/d)a$. Both the Chernoff base step and this exact three-stage limit order are formalized in \nolinkurl{ThreeSitePricing/Rare.lean} (\texttt{Rare.count\_\allowbreak of\_\allowbreak moment}, \texttt{Rare.price\_\allowbreak lower}, and \texttt{Rare.slope\_\allowbreak upper}).
+\end{proof}
+
+To conclude Section~\ref{sec:three-wire}, we show that first-order three-site loss $\DD(T)$ need not be a rational linear combination of logarithms of integers, even on binary arrays or tensors with unimodular flattenings.
+
+\begin{proposition}[Transcendence of $\exp(\DD(T))$ via geometric direct-sum weights]\label{prop:nineteen}
+Assume Hypothesis~\ref{hyp:simul} on the unit equilateral triangle ($w = 3/2$).
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=*]
+  \item \textbf{A $19$-entry binary tensor.} Let $K := J_3 - I_3 \in \{0,1\}^{3 \times 3}$ \textup{(}Smith factors $1, 1, 2$\textup{)}, place one copy of $K$ on each of the three unit edges with a $1$-dimensional third leg, and let $Y \in \{0,1\}^{8 \times 8 \times 8}$ be the site-disjoint direct sum of these three edge blocks and one $1 \times 1 \times 1$ block of value $1$ \textup{(}dimension $3+3+1+1 = 8$, with $3 \cdot 6 + 1 = 19$ ones\textup{)}. Then
+  \begin{equation}\label{eq:nineteen-slope}
+    \DD(Y) \;=\; \frac{\ln 2}{3 + 3^{-2/3}} \;=\; 0.1991373149702089957\dots,
+  \end{equation}
+  and $\exp(\DD(Y)) = 2^{1/(3 + 3^{-2/3})}$ is transcendental; in particular, $\DD(Y)$ is not a finite $\Q$-linear combination of logarithms of integers.
+  \item \textbf{Extension to unimodular flattenings.} Let $E$ be the site-disjoint direct sum of three rank-$2$ edge identity matrices (each with a singleton third leg), and set $A_j := R_2 \oplus E^{\oplus j}$ for $j \ge 0$, where $R_2$ is the dimension-$28$ tensor of Theorem~\ref{thm:split-rank}. Every flattening of $A_j$ has all unit Smith factors, $\DD(R_2 \oplus \Delta_S(4)) \in (0, \ln 2)$ is not the logarithm of an integer, and $\DD(A_j) = \frac{28}{28 + 3j\, 2^{2/3}} \DD(R_2)$, so $\exp(\DD(A_j))$ is transcendental for all but at most one index $j \ge 0$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+At every odd prime $p$, $K$ is $\Zp$-unimodular, so $L_p(Y,\lambda) = 0$. At $p = 2$, each edge copy of $K$ has local price $\ln(2 + 2^{-\lambda})$ and geometric price $\ln 3$. By~\eqref{eq:direct-sum} at $w = 3/2$, $H(Y) = \frac{3}{2}\ln(1 + 3 \cdot 3^{2/3})$ and $P_{\lambda,2}(Y) = \frac{3}{2}\ln\bigl(1 + 3(2 + 2^{-\lambda})^{2/3}\bigr)$, which is deterministic across realizations; differentiating $H(Y) - P_{\lambda,2}(Y)$ at $\lambda = 0$ gives~\eqref{eq:nineteen-slope} (checked to $16$ digits against a finite secant in \texttt{scripts/bounds.py}). Because $(3 + 3^{-2/3})^{-1} \in \overline{\Q} \setminus \Q$, the Gelfond--Schneider theorem~\cite[Chapter~X]{Niven1956} implies $\exp(\DD(Y))$ is transcendental, whereas $\exp(\sum_k r_k \ln n_k) = \prod_k n_k^{r_k}$ ($r_k \in \Q, n_k \in \Z_{\ge 1}$) is always algebraic.
+
+For~(ii), differentiating~\eqref{eq:direct-sum} and taking expectations yields
+\[
+  \DD\Bigl(\bigoplus_i T_i\Bigr) \;=\; \frac{\sum_i e^{H(T_i)/w}\, \DD(T_i)}{\sum_i e^{H(T_i)/w}}.
+\]
+By Theorem~\ref{thm:split-rank}(ii) at $d = 28, M = 2$, $0 < \DD(R_2) \le (31/28)\ln 2$, so $\DD(R_2 \oplus \Delta_S(4)) = \frac{28}{32}\DD(R_2) \in (0, \frac{31}{32}\ln 2) \subset (0, \ln 2)$. Since $E$ has $\Pi(E) = \frac{3}{2}\ln(3 \cdot 2^{2/3})$ at all places ($\DD(E) = 0$), the formula for $\DD(A_j)$ follows. If $\alpha_j := \exp(\DD(A_j))$ were algebraic for two distinct indices $j \ne k$, then $\alpha_j = \alpha_k^{\beta}$ with algebraic irrational exponent $\beta = (28 + 3k\, 2^{2/3})/(28 + 3j\, 2^{2/3})$ and base $\alpha_k > 1$ ($\DD(R_2) > 0$), contradicting Gelfond--Schneider.
+\end{proof}
+
+\section{Local-Class Gluing, Fixed-Height Prime Deletion, and Labeled-Contraction Rigidity}
+\label{sec:rigidity}
+
+In~\eqref{eq:global-height}, the global inequality $\sum_p \E L_p(T,\lambda) \le \lambda \ln\|T\|_F$ trivially remains true as a formal numerical sum if one sets any subset of nonnegative terms $\E L_p(T,\lambda)$ to zero while holding the rest and the cap $\ln\|T\|_F$ fixed. A natural objection is that valuations of actual integers obey global compatibility constraints, so formal term deletion need not correspond to an actual integral tensor. We now prove that within a fixed rational orbit---and even at a \emph{fixed Frobenius norm}, fixed geometric price, fixed rational rank, unimodular flattenings, and identical unlabeled edge contraction suprema---arbitrary finite subsets of prime loss curves can in fact be deleted on explicit integral tensors.
+
+By the \emph{local class} of a $d_1 \times d_2 \times d_3$ tensor $T$ at a prime $p$, we mean its orbit under $\mathrm{GL}_{d_1}(\Zp) \times \mathrm{GL}_{d_2}(\Zp) \times \mathrm{GL}_{d_3}(\Zp)$. Because $\Zp$-invertible leg maps and their inverses can be cleared of prime-to-$p$ denominators without changing local price, the local class at $p$ uniquely determines $\pp(T)$ at every scale $\lambda > 0$ and placement $S$ under Hypothesis~\ref{hyp:simul}.
+
+\begin{proposition}[Unconditional $\Zp$ row-lattice gluing in a rational orbit]\label{prop:gluing}
+Let $T_0 \in \Z^{d_1 \times d_2 \times d_3}$ be an integral tensor and $S_0$ a finite set of primes. Suppose that for each $p \in S_0$ we are given matrices $A_{p,i} \in \mathrm{GL}_{d_i}(\Q)$ ($i \in \{1,2,3\}$) such that $T_p := (A_{p,1} \otimes A_{p,2} \otimes A_{p,3}) T_0$ has entries in $\Zp$, and set $A_{p,i} := I_{d_i}$ for all primes $p \notin S_0$. Then there exist $A_i \in \mathrm{GL}_{d_i}(\Q)$ ($i \in \{1,2,3\}$) such that $T := (A_1 \otimes A_2 \otimes A_3) T_0$ lies in $\Z^{d_1 \times d_2 \times d_3}$ and belongs to the local class of $T_p$ at \emph{every} prime $p$ \textup{(}with $A_i = I_{d_i}$ on any leg where $A_{p,i} = I_{d_i}$ for all $p \in S_0$\textup{)}.
+\end{proposition}
+
+\begin{proof}
+Fix a leg $i \in \{1,2,3\}$ and consider the $\Zp$-row lattice $L_p := \Zp^{d_i} A_{p,i} \subset \Q^{d_i}$ for every prime $p$. Because $A_{p,i} = I_{d_i}$ for $p \notin S_0$, clearing denominators of the finitely many matrices $\{A_{p,i}, A_{p,i}^{-1}\}_{p \in S_0}$ gives an integer $N \ge 1$ such that $N\Z^{d_i} \subseteq L := \bigcap_p L_p \subseteq N^{-1}\Z^{d_i}$. Thus $L$ is a free $\Z$-module of rank $d_i$. For any prime $p$ and $v \in L_p$, $v$ fails membership in $L_q$ at only finitely many primes $q \ne p$; multiplying $v$ by high powers of those primes $q$ lands in $L$ via a $\Zp$-unit scalar, proving $L \otimes_{\Z} \Zp = L_p$ (the elementary local-global lattice theorem; cf.~\cite[Theorem~9.4.9]{Voight2021}). Taking the rows of $A_i \in \mathrm{GL}_{d_i}(\Q)$ to be a $\Z$-basis of $L$ gives $A_i A_{p,i}^{-1} \in \mathrm{GL}_{d_i}(\Zp)$ for every prime $p$. Consequently $T = (A_1 \otimes A_2 \otimes A_3)T_0$ is $\Zp$-equivalent to $T_p$ at every prime $p$, hence has entries in $\bigcap_p \Zp = \Z$.
+\end{proof}
+
+Combining local equivalence in the rank-$28$ family $R_m$ of Theorem~\ref{thm:split-rank} with Lagrange four-square norm padding on one adjoined coordinate controls the global Frobenius norm simultaneously.
+
+\begin{theorem}[Fixed-height dimension-$29$ prime-deletion family]\label{thm:padding}
+Fix $q = 26$ ($d = 28$), let $M \ge 2$, and let $\mathcal{M}(M)$ be the set of divisors $m \mid M$ satisfying $\gcd(m, M/m) = 1$ \textup{(}products of subsets of the full prime-power factors of $M$\textup{)}. Adjoin a $29$-th basis vector $s := e_{28}$ on each leg, and for each $m \in \mathcal{M}(M)$, choose $(a_0, a_1, a_2, a_3) \in \N^4$ with $\sum_{j=0}^3 a_j^2 = N(M) - N(m)$ \textup{(}where $N(m) = \|R_m\|_F^2$ is given by~\eqref{eq:rm-norm}\textup{)} and define
+\begin{equation}\label{eq:tm-def}
+  T_m \;:=\; R_m + \Biggl(s + \sum_{j=0}^3 a_j e_j\Biggr) \otimes s \otimes s \;\in\; \Z^{29 \times 29 \times 29}.
+\end{equation}
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=*]
+  \item \textbf{Unconditional common invariants and local equivalences.} Every $T_m$ ($m \in \mathcal{M}(M)$) has rational rank $29$, unit Smith factors in all three flattenings, and identical squared Frobenius norm $\|T_m\|_F^2 = N(M) + 1$ \textup{(}equal to $656{,}118{,}227{,}110$ for the eight divisors $m \mid 30$ listed in Table~\ref{tab:padding}\textup{)}. Moreover, $T_m$ is $\Zp$-equivalent to $\Delta_S(29)$ at every prime $p \nmid m$ and $\Zp$-equivalent to $T_M$ at every prime $p \mid m$.
+  \item \textbf{Conditional selective loss deletion.} Under Hypothesis~\ref{hyp:simul}, all $T_m$ share $H(T_m) = w(S)\ln 29$ and unlabeled primitive contraction-loss supremum $h\ln 29$ on every edge of length $h > 0$, satisfy $L_p(T_m, \lambda) = 0$ for all $p \nmid m$ and $\lambda > 0$, and satisfy $L_p(T_m, \lambda) = L_p(T_M, \lambda)$ for all $p \mid m$ and $\lambda > 0$ \textup{(}with $D_p(T_m) = \frac{28}{29} D_p(R_m)$\textup{)}. On the unit equilateral triangle ($w = 3/2$) at $M = 30$ and $\lambda = 12$, every retained prime $p \mid m$ satisfies
+  \begin{equation}\label{eq:tm-loss}
+    L_p(T_m, 12) \;\ge\; \frac{3}{2}\ln\frac{29}{28 + 27/256 + 2^{-32}} \;\ge\; \frac{11525947389}{249108103168} \;>\; 0.04626.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Since $N(m)$ in~\eqref{eq:rm-norm} is nondecreasing in $m$, $N(M) - N(m) \ge 0$ is a sum of four squares by Lagrange's theorem (formalized as \textup{\texttt{Padding.height\_match}} and \textup{\texttt{Padding.common\_value}} in \texttt{ThreeSitePricing/Padding.lean}). Note $T_m$ is obtained from $R_m \oplus s^{\otimes 3}$ by a unimodular first-leg shear fixing $e_0,\dots,e_{27}$ and mapping $s \mapsto s + \sum_{j=0}^3 a_j e_j$. Because the added terms are supported on $\Z^{28} \otimes \{s\} \otimes \{s\} \oplus \{s\}^{\otimes 3}$, orthogonality to $R_m \in (\Z^{28})^{\otimes 3}$ gives $\|T_m\|_F^2 = N(m) + 1 + \sum_{j=0}^3 a_j^2 = N(M) + 1$. Before shearing, $(e_0^* + s^*)(R_m \oplus s^{\otimes 3})$ adds a $1 \times 1$ unit block to the unimodular slice $e_0^*(R_m)$ on every leg, proving unit flattenings and rational rank $29$; unimodular shears preserve both properties and all $\Zp$-equivalences. At $p \nmid m$, $R_m \simeq_{\Zp} \Delta_S(28)$ gives $T_m \simeq_{\Zp} \Delta_S(29)$. For $p \mid m$, put $r := M/m$; since $\gcd(m, r) = 1$, $r \in \Zp^\times$, and setting $B_r := \diag(1, r, \dots, r, r^2) \in \mathrm{GL}_{28}(\Zp)$ gives $B_r^{\otimes 3} R_m = r^2 R_M$ directly from~\eqref{eq:rm-def} (checked coordinatewise for all $m \mid 30$ in \texttt{scripts/check\_addendum.py}). Absorbing $r^{-2} \in \Zp^\times$ into one leg shows $R_m \simeq_{\Zp} R_M$ and hence $T_m \simeq_{\Zp} T_M$.
+
+Part~(ii) follows immediately from Hypothesis~\ref{hyp:simul}: by~\eqref{eq:direct-sum}, $\pp(T_m) = w\ln\bigl(1 + \exp(\pp(R_m)/w)\bigr)$, while on any edge of length $h$, perturbing $(s^* + p^k e_0^*)(R_m \oplus s^{\otimes 3})$ produces one unit Smith factor and $28$ factors of valuation $k$, approaching loss $h\ln 29$ as $k \to \infty$. At $w = 3/2, \lambda = 12$, and $p \mid m$,~\eqref{eq:rm-upper} gives $\exp(\pp(R_m)/w) \le 3 \cdot 27^{2/3} + 27 p^{-8 v_p(m)} + p^{-32 v_p(m)} \le 27 + 27/256 + 2^{-32}$ (since $p \ge 2$ and $v_p(m) \ge 1$), and applying $-\ln x \ge 1 - x$ to $x = (28 + 27/256 + 2^{-32})/29$ yields~\eqref{eq:tm-loss} (formalized as \textup{\texttt{Padding.loss\_bound}} in \texttt{ThreeSitePricing/Padding.lean}).
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\caption{Exact four-square shear vectors $(a_0,a_1,a_2,a_3)$ for the eight dimension-$29$ tensors $T_m$ ($m \mid 30$) of Theorem~\ref{thm:padding}, all having $\|T_m\|_F^2 = 656{,}118{,}227{,}110$.}
+\label{tab:padding}
+\small
+\begin{tabular}{@{}rll@{}}
+\toprule
+$m$ & Retained primes ($L_p > 0$) & First-leg shear coefficients $(a_0, a_1, a_2, a_3)$ \\
+\midrule
+$1$  & none ($\emptyset$) & $(810011,\, 622,\, 21,\, 0)$ \\
+$2$  & $\{2\}$            & $(810008,\, 2136,\, 744,\, 280)$ \\
+$3$  & $\{3\}$            & $(810011,\, 490,\, 5,\, 0)$ \\
+$5$  & $\{5\}$            & $(810010,\, 1092,\, 31,\, 15)$ \\
+$6$  & $\{2, 3\}$         & $(810008,\, 1712,\, 128,\, 48)$ \\
+$10$ & $\{2, 5\}$         & $(809948,\, 820,\, 60,\, 36)$ \\
+$15$ & $\{3, 5\}$         & $(808425,\, 503,\, 10,\, 4)$ \\
+$30$ & $\{2, 3, 5\}$      & $(0,\, 0,\, 0,\, 0)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{remark}[Consequence for prime-interval proof strategies]\label{rem:bertrand}
+Theorem~\ref{thm:padding} clarifies what simultaneous adelic comparison can and cannot deduce from coarse summary data alone. Any proposed argument for the existence of a prime in an interval (such as $(n, 2n]$) that inspects only $\|T\|_F$, $H(T)$, rational rank, unimodular outer flattenings, and the three unlabeled primitive edge contraction-loss suprema cannot rule out deleting active prime loss curves, because $T_1, \dots, T_{30}$ agree on every one of those invariants. This is not a universal impossibility theorem against~\cite{OpenAISimul2026}: here the active primes are injected via $m$, whereas a genuine interval-prime proof must exploit finer arithmetic correlations or labeled relational structure tying the tensor entries across primes.
+\end{remark}
+
+Finally, we show how both a coarse coordinate-free residue-slice count and full \emph{labeled} first-order nonsingular contraction data distinguish what the three unlabeled suprema conflate.
+
+\begin{proposition}[Mod-$p$ invertible slice counts and labeled-contraction rigidity]\label{prop:rigidity}
+\leavevmode
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=*]
+  \item \textbf{Unconditional mod-$p$ invertible-slice separation.} For $R_m$ in dimension $d = q + 2$ (Theorem~\ref{thm:split-rank}) and any prime $p \mid m$, contracting the first leg with $(a, x, b) \in \Z \times \Z^q \times \Z$ yields determinant $\pm (a - m\epsilon \cdot x)(a - m^2 b)\prod_{i=1}^q (a + m x_i) \equiv \pm a^d \pmod p$. Hence among the $p^d - 1$ nonzero covectors in $\Fp^d$, exactly $(p - 1)p^{d-1}$ yield an invertible matrix modulo $p$, compared to $(p - 1)^d$ for any $\Zp$-unimodular shear of $\Delta_S(d)$ \textup{(}a coordinate-invariant separation of $134{,}217{,}728$ versus $1$ out of $268{,}435{,}455$ at $d = 28, p = 2$\textup{)}.
+  \item \textbf{Unconditional $\Zp$ rigidity from labeled nonsingular valuations.} Let $T^{(1)}, T^{(2)} \in \Z^{d \times d \times d}$ each be rationally equivalent to $\Delta_S(d)$, with first-leg contractions $M_j(x)$ ($x \in \Z^d$, $j \in \{1,2\}$). Assume there exist $\beta_j \in \Z^d$ with $M_j(\beta_j) \in \mathrm{GL}_d(\Zp)$ and $v_j \in \Z^d$ such that the column contractions $E_j(y) := M_j(y) v_j$ \textup{(}taken on the \emph{same} leg for $j = 1, 2$\textup{)} lie in $\mathrm{GL}_d(\Zp)$. If $v_p(\det M_1(x)) = v_p(\det M_2(x))$ for every labeled $p$-primitive $x \in \Z^d$ at which both $\det M_1(x)$ and $\det M_2(x)$ are nonzero \textup{(}equivalently, under Hypothesis~\ref{hyp:simul}(ii), if their first-order matrix loss slopes $(\ln p / d)\, v_p(\det M_j(x))$ agree on all such $x$\textup{)}, then $T^{(1)}$ and $T^{(2)}$ are $\Zp$-equivalent via basis changes on legs two and three alone.
+  \item \textbf{Necessity of matching the second leg orientation.} Let $p = 2, d = 128, q = 127$, and define $T, T' \in \Z^{128 \times 128 \times 128}$ by the first-leg matrix pencils
+  \[
+    K(a, x) \;:=\; \begin{pmatrix} a & 0 \\ x & \diag(a + 2x_i) \end{pmatrix}, \qquad
+    K'(a, x) \;:=\; K(a, x)^\top \qquad (a \in \Z,\, x \in \Z^{127}).
+  \]
+  Both $T$ and $T'$ are rationally equivalent to $\Delta_S(128)$ and have identical Smith invariant factors on \emph{every} labeled first-leg contraction \textup{(}including singular ones\textup{)}. Yet on sites with distances $d(1,2) = 1$ and $d(1,3) = d(2,3) = 2/3$ ($w = 7/6$) at $\lambda = 7/2$, Hypothesis~\ref{hyp:simul} gives $P_{7/2, 2}(T') < \frac{7}{6}\ln 48 < \ln 128 \le P_{7/2, 2}(T)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Part~(i) follows directly from the determinant factorization and $\mathrm{GL}_d(\Fp)$-invariance of matrix rank counts, verified exhaustively for $(d,m,p) \in \{(6,2,2),\allowbreak (6,3,3),\allowbreak (8,2,2)\}$ in \nolinkurl{scripts/check_addendum.py}.
+
+For~(ii), write $M_j(x) = U_j \diag(\ell_{j,1}(x), \dots, \ell_{j,d}(x)) V_j^\top$ with $U_j, V_j \in \mathrm{GL}_d(\Q)$ and linearly independent rational linear forms $\ell_{j,i}$. The singular locus $\{\det M_j = 0\}$ is the union of the $d$ hyperplanes $\ker \ell_{j,i}$. For $d = 1$ this locus is $\{0\}$ for both tensors; for $d \ge 2$, if some hyperplane $H_0 = \ker \ell_{1,i_0}$ were absent from $\{\ker \ell_{2,i}\}_{i=1}^d$, choosing a rational point on $H_0 \setminus \bigcup_{\ker \ell \ne H_0} \ker \ell$ and scaling to a $p$-primitive integer vector $x_0 \in \Z^d$, then choosing $y \in \Z^d$ outside all $2d$ hyperplanes, would make $x_0 + p^k y$ $p$-primitive and nonsingular for both pencils at all large $k$, with $v_p(\det M_1(x_0 + p^k y)) \to \infty$ while $v_p(\det M_2(x_0 + p^k y))$ stabilizes, a contradiction. Hence the two unordered hyperplane sets coincide. Put $\beta := \beta_1$; since $M_1(\beta) \in \mathrm{GL}_d(\Zp)$ has valuation $0$, $M_2(\beta)$ cannot vanish (by hyperplane equality) and thus also has valuation $0$, so $M_2(\beta) \in \mathrm{GL}_d(\Zp)$. On $\Q^d$, the bilinear product $x *_j y := E_j^{-1} M_j(x) M_j(\beta)^{-1} E_j(y)$ diagonalizes to coordinatewise multiplication $(\ell_{j,i}(x)/\ell_{j,i}(\beta))(\ell_{j,i}(y)/\ell_{j,i}(\beta))$ because $V_j^\top v_j$ has all nonzero entries by invertibility of $E_j$. Since the normalized linear forms $\ell_{j,i}(\cdot)/\ell_{j,i}(\beta)$ agree up to permutation, $x *_1 y = x *_2 y$ for all $x, y$, rearranging to
+\[
+  M_2(x) \;=\; \bigl(E_2 E_1^{-1}\bigr)\, M_1(x)\, \bigl(M_1(\beta)^{-1} E_1 E_2^{-1} M_2(\beta)\bigr),
+\]
+where both outer matrices belong to $\mathrm{GL}_d(\Zp)$.
+
+For~(iii), $T = e_0 \otimes \bigl(e_0 - \frac{1}{2}\sum_{i=1}^{127} e_i\bigr) \otimes e_0 + \frac{1}{2}\sum_{i=1}^{127} (e_0 + 2e_i) \otimes e_i \otimes (e_0 + 2e_i)$ is rationally split (and $T'$ is its leg-$(2,3)$ transpose; column $0$ of $K$ gives $E_1 = I_{128}$, whereas every column contraction of $K'$ has mod-$2$ rank $\le 2$). Contracting leg~$3$ of $T$ by $e_0^*$ leaves $I_{128}$ on the unit-length edge $(1,2)$, so $P_{7/2,2}(T) \ge \ln 128$. Conversely, $T'$ decomposes into a rank-$128$ wire $e_0 \otimes \sum_{j=0}^{127} e_j \otimes e_j$ on edge $(2,3)$ (length $2/3$), a rank-$127$ wire $\sum_{i=1}^{127} e_i \otimes e_0 \otimes e_i$ on edge $(1,3)$ (length $2/3$), and $2\sum_{i=1}^{127} e_i^{\otimes 3}$; folding at $w = 7/6$ and $\lambda = 7/2$ gives
+\[
+  P_{7/2, 2}(T') \;\le\; \frac{7}{6}\ln\bigl(128^{4/7} + 127^{4/7} + 127 \cdot 2^{-3}\bigr) \;<\; \frac{7}{6}\ln(16 + 16 + 16) \;=\; \frac{7}{6}\ln 48 \;<\; \ln 128,
+\]
+since $48^7 = 2187 \cdot 2^{28} < 16384 \cdot 2^{28} = 128^6$.
+\end{proof}
+
+\section{Reproducibility and Verification Artifacts}
+\label{sec:repro}
+
+All companion code and formalizations are archived at \url{https://github.com/Aargau/three-site-tensor-pricing} under the Apache-2.0 license. Every Python verifier requires only the Python~3.10+ standard library and runs deterministically from the repository root:
+\begin{verbatim}
+python -I -B scripts/bounds.py
+python -I -B scripts/w_and_broad_checks.py
+python -I -B scripts/check_addendum.py
+python -I -B scripts/residue_checks.py
+python -I -B scripts/contraction_checks.py
+lake build ThreeSitePricing Verify
+\end{verbatim}
+Passing \texttt{-{}-csv} to \texttt{scripts/bounds.py} emits \texttt{scripts/bounds.csv} (Table~\ref{tab:broad-numeric}). As noted in Section~\ref{subsec:roadmap}, the Python scripts certify finite integer identities, exact fraction-free determinants, modular slice ranks, and outward-rounded rational formula enclosures without evaluating an unknown spectral-point oracle.
+
+The Lean~4.36.0 library (\nolinkurl{ThreeSitePricing/Chain.lean}, \nolinkurl{ThreeSitePricing/Rare.lean}, and \nolinkurl{ThreeSitePricing/Padding.lean}, pinned against Mathlib commit \texttt{fc4f59e577fe}) formalizes the component analytic and arithmetic deductions for the $W$-strip triangle-sharpness argument, the rare-letter exponential tail and three-step limit order $(n \to \infty,\; \lambda \downarrow 0,\; \tau \downarrow 1/d)$, and the four-square norm matching to $656{,}118{,}227{,}110$ together with the rational inequality~\eqref{eq:tm-loss}. Building \nolinkurl{Verify.lean} verifies via \texttt{\#guard\_msgs in \#print axioms} that all nine exported theorems depend only on the standard Lean axioms (\texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}), with zero \texttt{sorry} and zero \texttt{native\_decide}.
+
+\section{AI Contributions and Cross-Model Audit Protocol}
+\label{sec:ai}
+
+This work was directed, synthesized, and verified by the author (Justin Bronder) using a multi-vendor cross-model research and adversarial review protocol across OpenAI GPT-6.3 Astra, Anthropic Claude Mythos~5.2, and Google Gemini Carbon:
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Problem formulation and constructions:} Claude Mythos~5.2 posed the finite-scale $W$-perturbation test $T_N$, the cyclic-convolution probe, and the integer-logarithm first-order slope conjecture refuted in Proposition~\ref{prop:nineteen}. Gemini Carbon proposed the three-wire broad-plus-diagonal family $B(C,N)$ (Theorem~\ref{thm:broad}), the shifted divided-power probe $T_{n,d}$, and the denominator-free integer formulation $\widetilde{G} = M^{2n} G$ of the rare-letter projection, and packaged the unified manuscript, repository, and verifier mutation checks. OpenAI GPT-6.3 Astra derived the residue-field limit (Proposition~\ref{prop:residue}), the $W$-joining and strip-chaining zero-loss proof and characteristic-$p$ polynomial/divided-power evaluation (Theorem~\ref{thm:zero-loss}), the polynomial conjugacy and minor-divisibility proof for singular divided-power slices (Proposition~\ref{prop:div-power}), the binary hidden-determinant control (Proposition~\ref{prop:hidden-det}), the split rank-$d$ family $R_M$, $19$-ones Gelfond--Schneider counterexample, $\Zp$ row-lattice gluing, dimension-$29$ four-square padding, and labeled-contraction rigidity theorems (Theorem~\ref{thm:split-rank}, Propositions~\ref{prop:nineteen}--\ref{prop:gluing}, Theorem~\ref{thm:padding}, Proposition~\ref{prop:rigidity}), and authored the Lean~4.36.0 component modules.
+  \item \textbf{Cross-vendor review:} Claude Mythos~5.2 audited the initial verification packet, independently replaying the SHA-256 digests and Python scripts, confirming the $W$ zero-loss argument, broad-tensor enclosures, and $19$-ones Gelfond--Schneider refutation, and sharpening the scope distinction between unlabeled primitive edge contraction suprema and labeled slice data (incorporated in Section~\ref{sec:rigidity}). AI reviews serve solely as an error-finding aid and do not substitute for machine-checked Lean~4 proofs, exact finite computations, or human peer review.
+\end{itemize}
+
+\begin{thebibliography}{9}
+
+\bibitem{Niven1956}
+I.~Niven,
+\emph{Irrational Numbers},
+Carus Mathematical Monographs, no.~11, Mathematical Association of America / John Wiley \& Sons, New York, 1956, Chapter~X (Gelfond--Schneider theorem).
+
+\bibitem{OpenAIATG2026}
+OpenAI,
+\emph{Arithmetic tensor geometry},
+preprint, December 11, 2026, \S 1.2 and Appendix~A (Theorem~A.1),
+\url{https://github.com/openai/math/blob/main/preprints/Arithmetic-tensor-geometry-December-11-2026/paper.pdf}.
+
+\bibitem{OpenAISimul2026}
+OpenAI,
+\emph{Simultaneous adelic comparison and arithmetic tensor geometry},
+preprint, December 14, 2026, Definition~1.2, Theorem~1.3, Lemma~2.1, Corollary~2.2, and Proposition~3.5,
+\url{https://github.com/openai/math/blob/main/preprints/Simultaneous-adelic-comparison-and-arithmetic-tensor-geometry-December-14-2026/paper.pdf}.
+
+\bibitem{Pebody2016}
+L.~Pebody,
+\emph{Proof of a conjecture of Kleinberg--Sawin--Speyer},
+preprint, \href{https://arxiv.org/abs/1608.05740}{arXiv:1608.05740} (2016), Theorem~4.
+
+\bibitem{Strassen1991}
+V.~Strassen,
+\emph{Degeneration and complexity of bilinear maps: some asymptotic spectra},
+J.\ Reine Angew.\ Math.\ \textbf{413} (1991), 127--180; see also J.~Zuiddam, \emph{The asymptotic spectrum of graphs and the Shannon capacity}, \href{https://arxiv.org/abs/1709.07851}{arXiv:1709.07851}, Corollary~4.5.
+
+\bibitem{Voight2021}
+J.~Voight,
+\emph{Quaternion Algebras},
+Graduate Texts in Mathematics, vol.~288, Springer, Cham, 2021, Theorem~9.4.9,
+\url{https://jvoight.github.io/quat-book.pdf}.
+
+\end{thebibliography}
+
+\end{document}
