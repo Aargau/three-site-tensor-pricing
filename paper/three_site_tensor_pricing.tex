@@ -54,7 +54,7 @@
 \address{Corabo Inc., San Jose, CA, USA}
 \email{bronder@corabo.com}
 \thanks{ORCID: \href{https://orcid.org/0009-0006-0452-8314}{0009-0006-0452-8314}. Companion code and Lean~4.36.0 component verification: \url{https://github.com/Aargau/three-site-tensor-pricing}.}
-\date{December 15, 2026}
+\date{December 15, 2026; revised December 31, 2026}
 \subjclass[2020]{15A69, 11G50, 14Q20, 68V20}
 \keywords{arithmetic tensor geometry, simultaneous adelic comparison, asymptotic tensor spectrum, local-global lattice gluing, tensor contractions, Lean~4}
 
@@ -140,7 +140,9 @@ We assume the existence of a simultaneous comparison system~\cite[Definition~1.2
 
 Our first deduction passes to the large-scale limit $\lambda \to \infty$, sandwiching $\pp(T)$ between an ordinary characteristic-$p$ spectral functional and $H(T)$.
 
-\begin{proposition}[Large-scale residue-field comparison limit]\label{prop:residue}
+This limit is not new. For the local functionals of its own adelic comparison theorem, OpenAI's Dedekind paper~\cite[Lemma~4.3]{OpenAIDedekind2026}, released on December~12, 2026, constructs a geometric tensor functional $J$ over the residue field at a finite place: it dilates the sites of an integral lift $T$ by a factor $a \downarrow 0$, takes the initial rate $J(\bar{T}) = \lim_{a \downarrow 0} \mathcal{P}_a(T)/a$, proves independence of the lift by a direct-sum folding estimate, and obtains $J(\bar{T}) \le \mathcal{P}(T) \le H(T)$. Under the spatial scaling of Hypothesis~\ref{hyp:simul}, $a^{-1}\pp(T; ax) = P_{\lambda/a,p}(T; x)$, so contracting the sites at a fixed scale is the same limit as $\lambda \to \infty$ at fixed sites, and $\pinf$ in Proposition~\ref{prop:residue} is that construction in the present normalization. We restate and prove it from Hypothesis~\ref{hyp:simul} so that the note stays self-contained.
+
+\begin{proposition}[Large-scale residue-field comparison limit; cf.~{\cite[Lemma~4.3]{OpenAIDedekind2026}}]\label{prop:residue}
 Assume Hypothesis~\ref{hyp:simul}. For every prime $p$ and every integral tensor $A$ on $S$ with $w = w(S) > 0$ whose reduction $\bar{A} \pmod p$ is nonzero, the limit $\pinf(\bar{A}) := \lim_{\lambda \to \infty} \pp(A) \in [0, H(A)]$ exists, depends only on $\bar{A}$ over $\Fp$, is preserved by arbitrary $\Fp$-linear site maps, tensor products, and direct sums, and satisfies
 \begin{equation}\label{eq:sandwich}
   \pinf(\bar{T}) \;\le\; \pp(T) \;\le\; H(T) \qquad (\forall \lambda > 0)
@@ -479,7 +481,7 @@ The Lean~4.36.0 library (\nolinkurl{ThreeSitePricing/Chain.lean}, \nolinkurl{Thr
 
 This work was directed, synthesized, and verified by the author (Justin Bronder) using a multi-vendor cross-model research and adversarial review protocol across OpenAI GPT-6.3 Astra, Anthropic Claude Mythos~5.2, and Google Gemini Carbon:
 \begin{itemize}[leftmargin=*]
-  \item \textbf{Problem formulation and constructions:} Claude Mythos~5.2 posed the finite-scale $W$-perturbation test $T_N$, the cyclic-convolution probe, and the integer-logarithm first-order slope conjecture refuted in Proposition~\ref{prop:nineteen}. Gemini Carbon proposed the three-wire broad-plus-diagonal family $B(C,N)$ (Theorem~\ref{thm:broad}), the shifted divided-power probe $T_{n,d}$, and the denominator-free integer formulation $\widetilde{G} = M^{2n} G$ of the rare-letter projection, and packaged the unified manuscript, repository, and verifier mutation checks. OpenAI GPT-6.3 Astra derived the residue-field limit (Proposition~\ref{prop:residue}), the $W$-joining and strip-chaining zero-loss proof and characteristic-$p$ polynomial/divided-power evaluation (Theorem~\ref{thm:zero-loss}), the polynomial conjugacy and minor-divisibility proof for singular divided-power slices (Proposition~\ref{prop:div-power}), the binary hidden-determinant control (Proposition~\ref{prop:hidden-det}), the split rank-$d$ family $R_M$, $19$-ones Gelfond--Schneider counterexample, $\Zp$ row-lattice gluing, dimension-$29$ four-square padding, and labeled-contraction rigidity theorems (Theorem~\ref{thm:split-rank}, Propositions~\ref{prop:nineteen}--\ref{prop:gluing}, Theorem~\ref{thm:padding}, Proposition~\ref{prop:rigidity}), and authored the Lean~4.36.0 component modules.
+  \item \textbf{Problem formulation and constructions:} Claude Mythos~5.2 posed the finite-scale $W$-perturbation test $T_N$, the cyclic-convolution probe, and the integer-logarithm first-order slope conjecture refuted in Proposition~\ref{prop:nineteen}. Gemini Carbon proposed the three-wire broad-plus-diagonal family $B(C,N)$ (Theorem~\ref{thm:broad}), the shifted divided-power probe $T_{n,d}$, and the denominator-free integer formulation $\widetilde{G} = M^{2n} G$ of the rare-letter projection, and packaged the unified manuscript, repository, and verifier mutation checks. OpenAI GPT-6.3 Astra re-derived the residue-field limit (Proposition~\ref{prop:residue}) from~\cite{OpenAIATG2026,OpenAISimul2026}; the limit had appeared earlier as~\cite[Lemma~4.3]{OpenAIDedekind2026}. Astra also derived the $W$-joining and strip-chaining zero-loss proof and characteristic-$p$ polynomial/divided-power evaluation (Theorem~\ref{thm:zero-loss}), the polynomial conjugacy and minor-divisibility proof for singular divided-power slices (Proposition~\ref{prop:div-power}), the binary hidden-determinant control (Proposition~\ref{prop:hidden-det}), the split rank-$d$ family $R_M$, $19$-ones Gelfond--Schneider counterexample, $\Zp$ row-lattice gluing, dimension-$29$ four-square padding, and labeled-contraction rigidity theorems (Theorem~\ref{thm:split-rank}, Propositions~\ref{prop:nineteen}--\ref{prop:gluing}, Theorem~\ref{thm:padding}, Proposition~\ref{prop:rigidity}), and authored the Lean~4.36.0 component modules.
   \item \textbf{Cross-vendor review:} Claude Mythos~5.2 audited the initial verification packet, independently replaying the SHA-256 digests and Python scripts, confirming the $W$ zero-loss argument, broad-tensor enclosures, and $19$-ones Gelfond--Schneider refutation, and sharpening the scope distinction between unlabeled primitive edge contraction suprema and labeled slice data (incorporated in Section~\ref{sec:rigidity}). AI reviews serve solely as an error-finding aid and do not substitute for machine-checked Lean~4 proofs, exact finite computations, or human peer review.
 \end{itemize}
 
@@ -495,6 +497,12 @@ OpenAI,
 \emph{Arithmetic tensor geometry},
 preprint, December 11, 2026, \S 1.2 and Appendix~A (Theorem~A.1),
 \url{https://github.com/openai/math/blob/main/preprints/Arithmetic-tensor-geometry-December-11-2026/paper.pdf}.
+
+\bibitem{OpenAIDedekind2026}
+OpenAI,
+\emph{The extended Riemann hypothesis for Dedekind zeta functions},
+preprint, December 11, 2026 (released December 12, 2026), Lemma~4.3,
+\url{https://github.com/openai/math/blob/main/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/paper.pdf}.
 
 \bibitem{OpenAISimul2026}
 OpenAI,

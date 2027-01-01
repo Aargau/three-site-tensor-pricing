@@ -1,7 +1,7 @@
 # Three-Site Arithmetic Tensor Pricing: Local-Class Gluing, Fixed-Height Prime Deletion, and Labeled-Contraction Rigidity
 
 **Author:** Justin Bronder (Corabo Inc., San Jose, CA · `bronder@corabo.com` · [ORCID 0009-0006-0452-8314](https://orcid.org/0009-0006-0452-8314))  
-**Date:** December 15, 2026  
+**Date:** December 15, 2026 (revised December 31, 2026: prior-work citation added for Proposition 2.2)  
 **License:** Apache-2.0
 
 Companion verification suite, Lean 4.36.0 component formalization, and technical note ([`paper/three_site_tensor_pricing.pdf`](paper/three_site_tensor_pricing.pdf), source [`paper/three_site_tensor_pricing.tex`](paper/three_site_tensor_pricing.tex)) studying which arithmetic invariants of an integral three-tensor survive evaluation under the spectral price functionals of OpenAI's December 2026 *Arithmetic tensor geometry* and *Simultaneous adelic comparison and arithmetic tensor geometry* framework.
@@ -32,7 +32,7 @@ All logarithms are natural (`ln`). To keep conditional deductions and unconditio
 
 ### Detailed Theorem Statements
 
-1. **Residue-field limit and zero-loss three-site families (Proposition 2.2 & Theorem 2.3):** Sending $\lambda \to \infty$ yields an ordinary characteristic $p$ spectral functional satisfying $P_{\infty,p}(\bar{T}) \le P_{\lambda,p}(T) \le H(T)$. Exact zero loss $L_p = 0$ holds at every scale $\lambda > 0$ for $W$ perturbations $T_N = e_{001} + e_{010} + e_{100} + N e_{111}$, cyclic convolution $C_m$ at all primes $p$ (including $p \mid m$), and truncated polynomial or divided-power multiplication $S_{p^a}, D_{p^a}$ at $p$ — even though the log asymptotic subrank drops strictly ($a h_p < h_{p^a}$ for all $a > 1$).
+1. **Residue-field limit and zero-loss three-site families (Proposition 2.2 & Theorem 2.3):** Sending $\lambda \to \infty$ yields an ordinary characteristic $p$ spectral functional satisfying $P_{\infty,p}(\bar{T}) \le P_{\lambda,p}(T) \le H(T)$. This limit is prior work by OpenAI: it is the residue-field functional of Lemma 4.3 of *The extended Riemann hypothesis for Dedekind zeta functions* (released December 12, 2026), restated here in the normalization of Hypothesis 2.1. Exact zero loss $L_p = 0$ holds at every scale $\lambda > 0$ for $W$ perturbations $T_N = e_{001} + e_{010} + e_{100} + N e_{111}$, cyclic convolution $C_m$ at all primes $p$ (including $p \mid m$), and truncated polynomial or divided-power multiplication $S_{p^a}, D_{p^a}$ at $p$ — even though the log asymptotic subrank drops strictly ($a h_p < h_{p^a}$ for all $a > 1$).
 2. **Divided-power singular contractions (Proposition 2.4):** On the singular hyperplane $a_0 = 0$ of shifted divided-power multiplication $T_{n,d}$, polynomial conjugacy $M(a)U = UW$ holds over $\mathbb{Z}[a_1,\dots,a_{d-1}]$ where $W = M(e_1^*)$ has nonzero diagonal block $\mathrm{diag}(n+1,\dots,n+d-1)$. Consequently,
 
    $$
